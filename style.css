@@ -2900,18 +2900,30 @@ textarea {
 
     .nav-container {
         padding: 0 18px;
+        gap: 12px;
     }
 
     .logo {
-        width: 145px;
+        width: clamp(80px, 30vw, 145px);
     }
 
-    .talk-btn {
-        display: none;
+    .logo-image {
+        width: 100%;
+    }
+
+    .nav-actions {
+        gap: 8px;
     }
 
     .hero {
         min-height: 900px;
+    }
+
+    @media (max-width: 360px) {
+        .nav-container {
+            padding: 0 12px;
+            gap: 8px;
+        }
     }
 
     .hero-container {

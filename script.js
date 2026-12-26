@@ -1192,6 +1192,7 @@ if (contactForm) {
     const aiForm     = document.getElementById("ai-agent-form");
     const aiInput    = document.getElementById("ai-agent-input");
     const aiMessages = document.getElementById("ai-agent-messages");
+    const talkButton = document.querySelector(".talk-btn");
 
     // The browser NEVER sees the Groq API key. Messages are sent to our
     // own backend (server.js), which reads GROQ_API_KEY from .env and
@@ -1263,6 +1264,11 @@ if (contactForm) {
 
     aiToggle?.addEventListener("click", () => {
         aiOpen ? closeAiPanel() : openAiPanel();
+    });
+
+    talkButton?.addEventListener("click", (event) => {
+        event.preventDefault();
+        openAiPanel();
     });
 
     aiClose?.addEventListener("click", closeAiPanel);
