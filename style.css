@@ -484,21 +484,40 @@ textarea {
 
     cursor: pointer;
 
-    padding: 10px;
+    padding: 11px;
+
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease;
+}
+
+.hamburger:hover,
+.hamburger:focus-visible {
+    border-color: var(--blue);
+}
+
+.hamburger:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
 }
 
 .hamburger span {
 
     display: block;
 
-    width: 100%;
+    width: 22px;
     height: 2px;
-
-    margin: 5px 0;
 
     background: var(--text);
 
-    transition: .3s ease;
+    transition:
+        transform .25s ease,
+        opacity .2s ease;
 }
 
 .hamburger.active span:nth-child(1) {
@@ -526,40 +545,88 @@ textarea {
 
     position: fixed;
 
-    top: var(--nav-height);
-
-    left: 0;
-
-    width: 100%;
-
-    padding: 20px;
+    top: calc(var(--nav-height) + 10px);
+    right: clamp(12px, 4vw, 24px);
+    width: min(420px, calc(100vw - 24px));
+    max-height: calc(100vh - var(--nav-height) - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
 
     background: var(--surface);
 
-    border-bottom:
+    border:
         1px solid var(--border);
 
-    transform:
-        translateY(-120%);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-8px) scale(.98);
+    transform-origin: top right;
 
     transition:
-        transform .35s ease;
+        opacity .2s ease,
+        transform .2s ease,
+        visibility 0s linear .2s;
 }
 
 .mobile-nav.open {
-    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+
+    transition:
+        opacity .2s ease,
+        transform .2s ease,
+        visibility 0s;
 }
 
 .mobile-link {
 
     display: block;
 
-    padding: 15px;
+    padding: 11px 14px;
 
     color: var(--text-soft);
 
-    border-bottom:
-        1px solid var(--border);
+    border: 1px solid transparent;
+    border-left: 3px solid transparent;
+    border-radius: 9px;
+
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+
+    transition:
+        color .2s ease,
+        background .2s ease,
+        border-color .2s ease;
+}
+
+.mobile-link + .mobile-link {
+    margin-top: 3px;
+}
+
+.mobile-link:hover,
+.mobile-link:focus-visible {
+    color: var(--text);
+    background: var(--surface-2);
+}
+
+.mobile-link:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 1px;
+}
+
+.mobile-link.active {
+    color: var(--text);
+    background: rgba(8,126,234,.12);
+    border-color: var(--border);
+    border-left-color: var(--blue);
 }
 
 
@@ -2832,7 +2899,7 @@ textarea {
     }
 
     .hamburger {
-        display: block;
+        display: flex;
     }
 
     .mobile-nav {
@@ -3017,5 +3084,37 @@ textarea {
     .nav-container {
         padding: 0 12px;
         gap: 8px;
+    }
+
+    .logo {
+        width: clamp(68px, 26vw, 94px);
+    }
+
+    .nav-actions {
+        flex-shrink: 0;
+        gap: 6px;
+    }
+
+    .talk-btn {
+        padding: 0 12px;
+        gap: 6px;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .hamburger {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-nav,
+    .mobile-nav.open,
+    .mobile-link,
+    .hamburger,
+    .hamburger span {
+        transition: none;
     }
 }

@@ -120,6 +120,10 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         mobileNav.classList.remove("open");
+        mobileNav.setAttribute(
+            "aria-hidden",
+            "true"
+        );
 
         body.classList.remove(
             "menu-open"
@@ -144,6 +148,10 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         mobileNav.classList.add("open");
+        mobileNav.setAttribute(
+            "aria-hidden",
+            "false"
+        );
 
         body.classList.add(
             "menu-open"
@@ -179,6 +187,34 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
         });
+
+    document.addEventListener(
+        "pointerdown",
+        event => {
+
+            if (
+                !mobileNav?.classList.contains("open") ||
+                mobileNav.contains(event.target) ||
+                hamburger?.contains(event.target)
+            ) {
+                return;
+            }
+
+            closeMobileMenu();
+        }
+    );
+
+    window.addEventListener(
+        "resize",
+        () => {
+
+            if (window.innerWidth > 950) {
+                closeMobileMenu();
+            }
+
+        },
+        { passive: true }
+    );
 
 
     document.addEventListener(
@@ -259,7 +295,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const navLinks =
         document.querySelectorAll(
-            ".nav-link"
+            ".nav-link, .mobile-link"
         );
 
 
@@ -278,12 +314,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     navLinks.forEach(link => {
 
+                        const isActive =
+                            link.getAttribute("href") === `#${id}`;
+
                         link.classList.toggle(
                             "active",
-                            link.getAttribute(
-                                "href"
-                            ) === `#${id}`
+                            isActive
                         );
+
+                        if (isActive) {
+                            link.setAttribute(
+                                "aria-current",
+                                "page"
+                            );
+                        } else {
+                            link.removeAttribute(
+                                "aria-current"
+                            );
+                        }
 
                     });
 
@@ -1353,6 +1401,7 @@ if (contactForm) {
 
     talkButton?.addEventListener("click", (event) => {
         event.preventDefault();
+        closeMobileMenu();
         openAiPanel();
     });
 
