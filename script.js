@@ -567,6 +567,12 @@ document.addEventListener("DOMContentLoaded", () => {
             "service-detail"
         );
 
+    const servicesSection =
+        document.getElementById("services");
+
+    const defaultService =
+        serviceTabs[0]?.dataset.service;
+
 
     const serviceData = {
 
@@ -685,55 +691,118 @@ document.addEventListener("DOMContentLoaded", () => {
             serviceData[key];
 
         if (!data || !serviceDetail) {
-            return;
+            return false;
         }
 
-        serviceDetail.style.opacity = "0";
+        serviceDetail.innerHTML = `
 
-        serviceDetail.style.transform =
-            "translateY(15px)";
+            <span class="section-label">
+                SERVICE
+            </span>
 
+            <h3>
+                ${data.title}
+            </h3>
 
-        setTimeout(() => {
+            <p>
+                ${data.description}
+            </p>
 
-            serviceDetail.innerHTML = `
+            <ul>
 
-                <span class="section-label">
-                    SERVICE
-                </span>
+                ${data.capabilities
+                    .map(
+                        item =>
+                            `<li>${item}</li>`
+                    )
+                    .join("")}
 
-                <h3>
-                    ${data.title}
-                </h3>
+            </ul>
 
-                <p>
-                    ${data.description}
-                </p>
+        `;
 
-                <ul>
+        serviceTabs.forEach(tab => {
 
-                    ${data.capabilities
-                        .map(
-                            item =>
-                                `<li>${item}</li>`
-                        )
-                        .join("")}
+            const isActive =
+                tab.dataset.service === key;
 
-                </ul>
+            tab.classList.toggle(
+                "active",
+                isActive
+            );
 
-            `;
+            tab.setAttribute(
+                "aria-pressed",
+                String(isActive)
+            );
 
+        });
 
-            requestAnimationFrame(() => {
+        return true;
+    }
 
-                serviceDetail.style.opacity =
-                    "1";
+    function serviceFromHash() {
 
-                serviceDetail.style.transform =
-                    "translateY(0)";
-            });
+        const match =
+            window.location.hash.match(
+                /^#services\/([^/?#]+)$/
+            );
 
-        }, 120);
+        const key =
+            match ? match[1] : null;
+
+        return serviceData[key]
+            ? key
+            : defaultService;
+    }
+
+    function updateServiceHash(key) {
+
+        const hash =
+            `#services/${encodeURIComponent(key)}`;
+
+        if (window.location.hash !== hash) {
+            window.history.pushState(
+                null,
+                "",
+                hash
+            );
+        }
+    }
+
+    function scrollToServices() {
+
+        if (!servicesSection) return;
+
+        const offset =
+            navbar ? navbar.offsetHeight : 0;
+
+        const targetPosition =
+            servicesSection.getBoundingClientRect().top +
+            window.scrollY -
+            offset;
+
+        window.scrollTo({
+            top: targetPosition,
+            behavior: "smooth"
+        });
+    }
+
+    function syncServiceFromLocation(shouldScroll) {
+
+        const key =
+            serviceFromHash();
+
+        if (key) {
+            renderService(key);
+        }
+
+        if (
+            shouldScroll &&
+            window.location.hash.startsWith("#services")
+        ) {
+            scrollToServices();
+        }
     }
 
 
@@ -743,36 +812,52 @@ document.addEventListener("DOMContentLoaded", () => {
             "click",
             () => {
 
-                serviceTabs.forEach(
-                    item => {
+                const key = tab.dataset.service;
 
-                        item.classList.toggle(
-                            "active",
-                            item === tab
-                        );
-
-                    }
-                );
-
-
-                renderService(
-                    tab.dataset.service
-                );
+                if (renderService(key)) {
+                    updateServiceHash(key);
+                }
 
             }
         );
 
     });
 
+    document
+        .querySelectorAll(".footer-column a[data-service]")
+        .forEach(link => {
 
-    if (serviceTabs.length) {
+            link.addEventListener(
+                "click",
+                event => {
 
-        renderService(
-            serviceTabs[0]
-                .dataset
-                .service
-        );
-    }
+                    const key = link.dataset.service;
+
+                    if (!renderService(key)) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    updateServiceHash(key);
+                    scrollToServices();
+                }
+            );
+
+        });
+
+    window.addEventListener(
+        "popstate",
+        () => syncServiceFromLocation(true)
+    );
+
+    window.addEventListener(
+        "hashchange",
+        () => syncServiceFromLocation(true)
+    );
+
+    syncServiceFromLocation(
+        window.location.hash.startsWith("#services")
+    );
 
 
     /* =====================================================
